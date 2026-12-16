@@ -1,5 +1,5 @@
 from network import QNetwork
-from replay_buffer import ReplayBuffer
+from replay_buffer import ReplayBuffer, NStepAccumulator
 from agent import DQNAgent
 from training import main, parse_args
 

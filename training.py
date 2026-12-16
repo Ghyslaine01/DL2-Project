@@ -3,7 +3,7 @@ from collections import deque
 import numpy as np
 import torch
 from agent import DQNAgent
-from replay_buffer import ReplayBuffer
+from replay_buffer import ReplayBuffer, NStepAccumulator
 from run_logger import RunLogger, cpu_state_dict
 def get_state(env) -> np.ndarray:
 
@@ -65,6 +65,7 @@ def main(args):
     agent = DQNAgent(in_channels, len(actions), lr=args.lr, gamma=args.gamma, double=args.double,
                      n_step=args.n_step, mirror=args.mirror, device=device, aug_seed=args.seed + 12345)
     buffer = ReplayBuffer(args.buffer_size, (in_channels, 10, 10))
+    nstep = NStepAccumulator(args.n_step, args.gamma)
     logger = RunLogger(args.log_dir, args) if args.log_dir else None
     ckpt_steps = {int(x) for x in str(args.ckpt_steps).split(",") if x.strip()} if logger else set()
     probe_rng = np.random.default_rng(args.seed + 999)
@@ -80,7 +81,8 @@ def main(args):
         a, explored = agent.act_info(torch.as_tensor(s, dtype=torch.float32), epsilon)
         r, done = env.act(actions[a])
         s_next = get_state(env)
-        buffer.add(s, a, r, s_next, done)
+        for transition in nstep.push(s, a, r, s_next, done):
+            buffer.add(*transition)
         s = s_next
         episode_return += r
         episode_len += 1

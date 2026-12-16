@@ -16,8 +16,6 @@ class DQNAgent:
         self.target = copy.deepcopy(self.q)
         self.target.requires_grad_(False)
         self.optimizer = torch.optim.Adam(self.q.parameters(), lr=lr)
-        if n_step != 1:
-            raise ValueError("N-step non intégré")
         if mirror:
             raise ValueError("Miroir non intégré")
         self.last_stats = {}
@@ -42,7 +40,7 @@ class DQNAgent:
             next_q = q_next_target.gather(1, a_star).squeeze(1)
         else:
             next_q = q_next_target.max(dim=1).values
-        return r + self.gamma * next_q * (~done).float()
+        return r + (self.gamma ** self.n_step) * next_q * (~done).float()
 
     def update(self, batch, log: bool = False) -> float:
 
