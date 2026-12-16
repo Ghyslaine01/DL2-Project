@@ -16,8 +16,9 @@ class DQNAgent:
         self.target = copy.deepcopy(self.q)
         self.target.requires_grad_(False)
         self.optimizer = torch.optim.Adam(self.q.parameters(), lr=lr)
-        if mirror:
-            raise ValueError("Miroir non intégré")
+        self.mirror_action = torch.tensor(MIRROR_ACTION, device=self.device)
+        self.aug_gen = torch.Generator(device=self.device)
+        self.aug_gen.manual_seed(aug_seed)
         self.last_stats = {}
 
     def act(self, state: torch.Tensor, epsilon: float) -> int:
@@ -42,9 +43,19 @@ class DQNAgent:
             next_q = q_next_target.max(dim=1).values
         return r + (self.gamma ** self.n_step) * next_q * (~done).float()
 
+    def mirror_batch(self, s, a, s_next):
+
+        flip = torch.rand(s.shape[0], device=self.device, generator=self.aug_gen) < 0.5
+        f4 = flip.view(-1, 1, 1, 1)
+        return (torch.where(f4, s.flip(-1), s),
+                torch.where(flip, self.mirror_action[a], a),
+                torch.where(f4, s_next.flip(-1), s_next))
+
     def update(self, batch, log: bool = False) -> float:
 
         s, a, r, s_next, done = (x.to(self.device, non_blocking=True) for x in batch)
+        if self.mirror:
+            s, a, s_next = self.mirror_batch(s, a, s_next)
         y = self.compute_target(r, s_next, done)
         q_all = self.q(s)
         q_sa = q_all.gather(1, a.unsqueeze(1)).squeeze(1)
