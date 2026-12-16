@@ -1,95 +1,148 @@
-# DL2 — Deep Q-Learning sur MinAtar Breakout
+# Deep Q-Learning sur MinAtar Breakout
 
-Partant du DQN fourni, nous étudions trois leviers motivés par l'analyse de la baseline : **Double DQN** (B1), **retours à n pas** (B4) et **réglage d'ε** (A, par Optuna), puis une **augmentation par symétrie gauche-droite** des mini-batchs. Chaque levier est d'abord comparé seul à la baseline, puis combiné (plan factoriel), sur 7 seeds par configuration.
+Projet final de Deep Learning II, Université Paris-Dauphine PSL.
 
-Rapport : [report.pdf](report.pdf) · Présentation : [slides.pdf](slides.pdf)
+Auteurs : Ghyda et Alexandre Kau
 
-## Vérification
+## 1. Objectif du projet
+
+L'objectif de ce projet est d'améliorer les performances d'un agent DQN sur MinAtar Breakout et de comprendre les effets des modifications apportées à l'algorithme.
+
+Nous avons étudié quatre leviers :
+
+- Double DQN
+- Retours à n pas (n-step)
+- Optimisation de la décroissance d'epsilon
+- Augmentation des données par symétrie horizontale (Mirror)
+
+Ces modifications ont d'abord été étudiées séparément, puis combinées dans le cadre de plans factoriels.
+
+## 2. Installation
+
+Cloner le dépôt :
 
 ```bash
-# 1. Créer et activer l'environnement
-conda env create -f config/environment.yml
-conda activate dl2-project
-# (Mac Intel : pip install "numpy<2")
+git clone https://github.com/Ghyslaine01/DL2-Project.git
+cd DL2-Project
+```
 
-# 2. Évaluer les poids de la meilleure configuration
+Créer un environnement Python :
+
+```bash
+python -m venv .venv
+```
+
+Activer l'environnement sous Linux ou macOS :
+
+```bash
+source .venv/bin/activate
+```
+
+Sous Windows (PowerShell) :
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Installer les dépendances :
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## 3. Principaux résultats
+
+Chaque configuration retenue pour les comparaisons est entraînée sur sept seeds, avec un budget de 300 000 pas d'environnement par seed. L'évaluation officielle porte sur 100 épisodes par agent.
+
+| Configuration | Score moyen |
+|---|---:|
+| Baseline | 8,31 |
+| Double DQN | 8,36 |
+| N-step (n = 5) | 9,27 |
+| N-step (n = 2) | 11,82 |
+| Epsilon optimisé | 8,28 |
+| N-step + Epsilon + Mirror | **13,41** |
+| Combinaison des quatre leviers | 12,46 |
+
+La meilleure configuration améliore le score moyen de la baseline de 61,4 %.
+
+## 4. Évaluation du modèle final
+
+Les poids du modèle sélectionné sont disponibles dans `weights/best.pt`.
+
+```bash
 python evaluate.py --weights weights/best.pt
-# -> weights/best.pt : score = 13.08 ± 10.44 sur 100 épisodes
-
-# 3. Ré-entraîner la meilleure configuration (seed 1) puis l'évaluer
-python dqn_breakout.py --seed 1 --n_step 2 --eps_end 0.013618654415946837 --eps_decay 20000 --mirror --save_path weights/retrain.pt
-python evaluate.py --weights weights/retrain.pt
 ```
 
-`weights/best.pt` est la seed médiane (seed 1) de la meilleure configuration, **n=2 + ε\* + miroir**, dont le score moyen sur les 7 seeds est **13,41** (moyennes par seed comprises entre 12,03 et 15,21). Un ré-entraînement doit donner un score dans cette dispersion. La configuration complète est dans `weights/best_config.json`.
+Résultat attendu :
 
-Sans conda : `python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`.
+```
+weights/best.pt : score = 13.08 ± 10.44 sur 100 épisodes
+```
 
-## Résultats
+Le modèle correspond à la seed 1 de notre meilleure configuration. Le score de 13,41 correspond à la moyenne des sept seeds.
 
-Score de `evaluate.py` (100 épisodes, ε = 0,05), moyenne sur 7 seeds ± écart-type entre seeds :
+## 5. Reproduction des entraînements
 
-| Configuration | Score |
-|---|---|
-| Baseline | 8,31 ± 1,02 |
-| Double DQN (B1) | 8,36 ± 1,04 |
-| n-step, n = 5 | 9,27 ± 0,86 |
-| n-step, n = 2 (Optuna) | 11,82 ± 1,66 |
-| ε\* : 1 → 0,0136 sur 20 000 pas (Optuna) | 8,28 ± 0,92 |
-| **n = 2 + ε\* + miroir** | **13,41 ± 1,22** |
-| B1 + n = 2 + ε\* + miroir | 12,46 ± 1,27 |
-
-Les 14 configurations sont dans `results/07_final/results_summary.csv`.
-
-## Organisation du dépôt
-
-| Fichier / dossier | Rôle |
-|---|---|
-| `dqn_breakout.py` | Point d'entrée : entraîne un agent (`--double`, `--n_step`, `--mirror`, `--eps_end`, …) |
-| `network.py` | `QNetwork` fourni, non modifié |
-| `agent.py` | Agent DQN : cible standard, Double DQN ou n-step ; augmentation miroir (chaque transition du mini-batch est retournée avec probabilité 1/2, gauche et droite échangées) |
-| `replay_buffer.py` | Replay buffer et accumulateur des retours à n pas (gestion des fins d'épisode) |
-| `training.py` | Arguments en ligne de commande et boucle d'entraînement |
-| `run_logger.py` | Journalisation de chaque run (CSV, checkpoints) |
-| `runner.py` | Nommage des runs par configuration, lancement en parallèle, reprise des runs incomplets |
-| `analysis.py`, `diagnostics.py` | Chargement des runs, diagnostics Q vs retour observé G, test de symétrie |
-| `experiment_utils.py`, `visualization/` | Fonctions partagées et figures du notebook |
-| `DL2_experiences.ipynb` | Toutes les expériences, étape par étape (00 à 08) |
-| `select_best.py` | Choix de la meilleure configuration et export dans `weights/` |
-| `export_official_scores.py`, `export_diagnostics.py`, `validate_report.py` | Régénèrent les tableaux et vérifient leur cohérence, sans entraînement |
-| `evaluate.py` | Évaluateur officiel, non modifié |
-| `runs/` | Les 98 runs (14 configurations × 7 seeds), `runs/tuning/` (essais Optuna) et `runs/optuna.db` |
-| `results/` | Figures (PNG) et tableaux (CSV) par étape : `00_baseline` … `08_double_mirror` |
-| `_diagnostics_cache/` | Diagnostics finaux mis en cache, liés aux poids par empreinte SHA-256 |
-| `weights/` | `best.pt` et `best_config.json` |
-
-## Gestion des expériences
-
-Chaque run est rangé dans `runs/<leviers>__<id>/seed_<k>/`, où `<id>` est un hachage de la configuration complète (hors seed et chemins) : deux runs de même configuration ont toujours le même chemin, et un run déjà terminé n'est jamais relancé. Chaque dossier contient :
-
-- `config.json` : arguments complets, versions de PyTorch et commit Git ;
-- `train.csv`, `episodes.csv`, `target.csv` : perte, ε, Q-values, cibles, retours par épisode, morts précédées d'une action aléatoire, dérive du réseau cible ;
-- `evals.csv` : évaluation rapide tous les 10 000 pas (10 épisodes) : score, biais Q − G, corrélation, symétrie ;
-- `ckpt_100000.pt`, `ckpt_200000.pt`, `weights.pt` : checkpoints et poids finaux ;
-- `official_eval.json` : les 100 scores de `evaluate.py` ; `done.json` : score officiel et score de validation.
-
-**Protocole.** 300 000 pas par run, seeds 0 à 6. Optuna utilise des seeds séparées (100 à 102). La sélection finale se fait sur un score de validation (50 épisodes sur des seeds d'environnement distinctes de celles de `evaluate.py`), jamais sur le score officiel. On retient la meilleure configuration en moyenne, puis sa seed médiane.
-
-## Régénérer les figures
+Pour reproduire la baseline :
 
 ```bash
-jupyter notebook DL2_experiences.ipynb
+python dqn_breakout.py --seed 1 --total_steps 300000 --save_path baseline.pt
 ```
 
-Par défaut, le notebook relit les runs enregistrés et régénère tout `results/` et `weights/` en environ une minute, sans entraîner. Pour entraîner les runs manquants, définir `DL2_TRAIN_MISSING=1` avant de le lancer. Sans notebook :
+Pour réentraîner la meilleure configuration :
 
 ```bash
-python export_official_scores.py --runs runs --output results
-python export_diagnostics.py --runs runs --cache _diagnostics_cache --output results
-python select_best.py --runs runs --output weights
-python validate_report.py --runs runs --output results   # vérifie la cohérence de l'ensemble
+python dqn_breakout.py --seed 1 --total_steps 300000 --n_step 2 --eps_decay 20000 --eps_end 0.013618654415946837 --mirror --save_path reproduced_best.pt
 ```
 
-## Git
+Pour évaluer les poids obtenus :
 
-Une branche par levier (`feature/double-dqn`, `feature/n-step`, `feature/mirror`), une par expérience (`experiment/n-step-5`, `experiment/optuna-epsilon`, `experiment/optuna-n`, `experiment/factorial`, `experiment/mirror-factorial`, `experiment/double-mirror`) et `release/final`. Chaque branche est fusionnée dans `main` par pull request, après relecture.
+```bash
+python evaluate.py --weights reproduced_best.pt
+```
+
+Les résultats peuvent varier selon la seed et le matériel utilisé.
+
+Pour consulter les arguments disponibles :
+
+```bash
+python dqn_breakout.py --help
+```
+
+## 6. Organisation du dépôt
+
+| Fichier ou dossier | Contenu |
+|---|---|
+| `network.py` | Architecture du réseau |
+| `agent.py` | Agent DQN et calcul des cibles |
+| `replay_buffer.py` | Gestion des transitions |
+| `training.py` | Boucle d'entraînement |
+| `dqn_breakout.py` | Point d'entrée de l'entraînement |
+| `runner.py` | Gestion des configurations et des expériences |
+| `experiment_utils.py` | Fonctions utilitaires pour les expériences |
+| `run_logger.py` | Journalisation des entraînements |
+| `diagnostics.py` | Diagnostics du comportement de l'agent |
+| `analysis.py` | Agrégation et analyse des résultats |
+| `select_best.py` | Sélection du modèle final |
+| `visualization/` | Génération des graphiques |
+| `evaluate.py` | Script d'évaluation officiel |
+| `DL2_experiences.ipynb` | Notebook des expériences |
+| `runs/` | Configurations, journaux, checkpoints et poids |
+| `results/` | Résultats agrégés et graphiques |
+| `_diagnostics_cache/` | Données des diagnostics |
+| `weights/` | Poids du modèle final |
+
+## 7. Gestion des expériences
+
+Au total, 14 configurations ont été évaluées sur sept seeds, soit 98 entraînements comparatifs, auxquels s'ajoutent les essais réalisés avec Optuna.
+
+Pour chaque entraînement, nous conservons la configuration utilisée, les poids du réseau, les checkpoints, les courbes d'apprentissage et les résultats d'évaluation. Les données issues des diagnostics sont également sauvegardées pour pouvoir reproduire les analyses sans relancer les entraînements.
+
+## 8. Organisation du travail
+
+Les différentes contributions ont été intégrées progressivement à l'aide de branches et de pull requests, avec une relecture mutuelle avant leur fusion sur la branche principale.
+
+## 9. Rapport
+
+Le détail de notre démarche expérimentale, de nos résultats et de leur interprétation est disponible dans le [rapport du projet](report.pdf).
