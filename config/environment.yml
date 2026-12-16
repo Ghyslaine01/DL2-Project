@@ -1,0 +1,15 @@
+name: dl2-project
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - minatar==1.0.15
+      - torch>=2.2
+      - numpy>=1.26
+      - pandas>=2.0
+      - matplotlib>=3.8
+      - optuna>=3.0
+      - pillow
+      - jupyter

@@ -6,3 +6,6 @@ __pycache__/
 *.db-wal
 *.db-shm
 .DS_Store
+
+# Poids produits par la commande de ré-entraînement du README
+weights/retrain.pt

@@ -3,11 +3,9 @@ import itertools
 import json
 import os
 import pickle
-import shutil
 
 import numpy as np
 import pandas as pd
-import torch
 
 from runner import run_path
 
@@ -166,26 +164,15 @@ def _diagnostic_fingerprint(g, n_episodes, cache_root):
 def cached_diag(g, n_episodes=100, cache_root=None):
     from pathlib import Path
     cache_root = Path(cache_root or os.environ.get("DL2_DIAGNOSTICS", "_diagnostics_cache"))
-    weights, cache, fingerprint = _diagnostic_fingerprint(g, n_episodes, cache_root)
+    _, cache, fingerprint = _diagnostic_fingerprint(g, n_episodes, cache_root)
     meta = cache.with_suffix(".json")
-    if not cache.is_file():
+    if not cache.is_file() or not meta.is_file():
         return None
-    if meta.is_file():
-        try:
-            record = _read_json(meta)
-            if record != {**fingerprint, "cache_sha256": _sha256(cache)}:
-                return None
-        except (OSError, ValueError):
+    try:
+        if _read_json(meta) != {**fingerprint, "cache_sha256": _sha256(cache)}:
             return None
-    else:
-        manifest = cache_root.parent / "copy_manifest.csv"
-        if not manifest.is_file():
-            return None
-        hashes = pd.read_csv(manifest).set_index("path")["sha256"]
-        wkey = (Path("runs") / weights.parent.parent.name / weights.parent.name / "weights.pt").as_posix()
-        ckey = (Path("_diagnostics_cache") / cache.relative_to(cache_root)).as_posix()
-        if hashes.get(wkey) != fingerprint["weights_sha256"] or hashes.get(ckey) != _sha256(cache):
-            return None
+    except (OSError, ValueError):
+        return None
     with cache.open("rb") as f:
         return pickle.load(f)
 

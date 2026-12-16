@@ -1,9 +1,8 @@
 minatar==1.0.15
-optuna
-numpy
-pandas
-matplotlib
-torch
-ipython
-nbformat
+torch>=2.2
+numpy>=1.26
+pandas>=2.0
+matplotlib>=3.8
+optuna>=3.0
 pillow
+jupyter

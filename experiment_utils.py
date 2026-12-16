@@ -1,6 +1,6 @@
-import os, sys, json, shutil, importlib
+import os
 from IPython.display import display
-import numpy as np, pandas as pd, torch
+import numpy as np, pandas as pd, torch  # noqa: F401  (np et pd sont utilisés par le notebook via import *)
 import matplotlib.pyplot as plt
 import runner as R, analysis as A
 from visualization.official_scores import export_stage_scores
