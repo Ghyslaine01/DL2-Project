@@ -2,7 +2,7 @@
 
 Projet final de Deep Learning II, Université Paris-Dauphine PSL.
 
-Auteurs : Ghyda et Alexandre Kau
+Auteurs : Ghyslaine El Mountasser et Alexandre Kau
 
 ## 1. Objectif du projet
 
