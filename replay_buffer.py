@@ -28,3 +28,26 @@ class ReplayBuffer:
                 torch.as_tensor(self.r[idx]),
                 torch.as_tensor(self.s2[idx], dtype=torch.float32),
                 torch.as_tensor(self.done[idx]))
+
+class NStepAccumulator:
+
+    def __init__(self, n: int, gamma: float):
+        self.n, self.gamma = n, gamma
+        self.window = deque()
+
+    def push(self, s, a, r, s_next, done) -> list:
+        self.window.append((s, a, r, s_next, done))
+        out = []
+        if len(self.window) == self.n:
+            out.append(self._emit())
+        if done:
+            while self.window:
+                out.append(self._emit())
+        return out
+
+    def _emit(self):
+        ret = sum((self.gamma ** k) * tr[2] for k, tr in enumerate(self.window))
+        s, a = self.window[0][0], self.window[0][1]
+        s_last, done_last = self.window[-1][3], self.window[-1][4]
+        self.window.popleft()
+        return s, a, ret, s_last, done_last
