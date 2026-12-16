@@ -76,7 +76,7 @@ python evaluate.py --weights weights/best.pt
 
 Résultat attendu :
 
-```
+```text
 weights/best.pt : score = 13.08 ± 10.44 sur 100 épisodes
 ```
 
@@ -87,22 +87,22 @@ Le modèle correspond à la seed 1 de notre meilleure configuration. Le score de
 Pour reproduire la baseline :
 
 ```bash
-python dqn_breakout.py --seed 1 --total_steps 300000 --save_path baseline.pt
+python dqn_breakout.py --seed 1 --total_steps 300000 --save_path weights/baseline_retrain.pt
 ```
 
 Pour réentraîner la meilleure configuration :
 
 ```bash
-python dqn_breakout.py --seed 1 --total_steps 300000 --n_step 2 --eps_decay 20000 --eps_end 0.013618654415946837 --mirror --save_path reproduced_best.pt
+python dqn_breakout.py --seed 1 --total_steps 300000 --n_step 2 --eps_decay 20000 --eps_end 0.013618654415946837 --mirror --save_path weights/retrain.pt
 ```
 
-Pour évaluer les poids obtenus :
+Pour évaluer les nouveaux poids :
 
 ```bash
-python evaluate.py --weights reproduced_best.pt
+python evaluate.py --weights weights/retrain.pt
 ```
 
-Les résultats peuvent varier selon la seed et le matériel utilisé.
+Les nouveaux poids sont enregistrés séparément afin de ne pas écraser le modèle final fourni dans le dépôt. Les résultats peuvent varier selon la seed et le matériel utilisé.
 
 Pour consulter les arguments disponibles :
 
@@ -125,9 +125,13 @@ python dqn_breakout.py --help
 | `diagnostics.py` | Diagnostics du comportement de l'agent |
 | `analysis.py` | Agrégation et analyse des résultats |
 | `select_best.py` | Sélection du modèle final |
-| `visualization/` | Génération des graphiques |
+| `export_official_scores.py` | Export des scores des évaluations officielles |
+| `export_diagnostics.py` | Export des données issues des diagnostics |
+| `validate_report.py` | Vérification de la cohérence des résultats du rapport |
 | `evaluate.py` | Script d'évaluation officiel |
 | `DL2_experiences.ipynb` | Notebook des expériences |
+| `config/` | Fichiers de configuration |
+| `visualization/` | Génération des graphiques |
 | `runs/` | Configurations, journaux, checkpoints et poids |
 | `results/` | Résultats agrégés et graphiques |
 | `_diagnostics_cache/` | Données des diagnostics |
@@ -137,11 +141,13 @@ python dqn_breakout.py --help
 
 Au total, 14 configurations ont été évaluées sur sept seeds, soit 98 entraînements comparatifs, auxquels s'ajoutent les essais réalisés avec Optuna.
 
-Pour chaque entraînement, nous conservons la configuration utilisée, les poids du réseau, les checkpoints, les courbes d'apprentissage et les résultats d'évaluation. Les données issues des diagnostics sont également sauvegardées pour pouvoir reproduire les analyses sans relancer les entraînements.
+Pour chaque entraînement, nous conservons la configuration utilisée, les poids du réseau, les checkpoints, les journaux d'apprentissage et les résultats d'évaluation.
+
+Les données issues des diagnostics sont également sauvegardées afin de pouvoir reproduire les analyses et les graphiques sans relancer les entraînements.
 
 ## 8. Organisation du travail
 
-Les différentes contributions ont été intégrées progressivement à l'aide de branches et de pull requests, avec une relecture mutuelle avant leur fusion sur la branche principale.
+Le travail a été réparti entre les deux membres du groupe. Les différentes modifications et leurs résultats ont été intégrés progressivement au dépôt à l'aide de branches et de pull requests, avec une relecture mutuelle avant leur fusion sur la branche principale.
 
 ## 9. Rapport
 
