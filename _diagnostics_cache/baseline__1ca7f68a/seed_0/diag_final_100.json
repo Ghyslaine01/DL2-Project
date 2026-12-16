@@ -1,0 +1,7 @@
+{
+  "weights_sha256": "aa7518583ea884e47d64187df3e0c20df929ce417b72c9adf878859c1a0c7954",
+  "gamma": 0.99,
+  "episodes": 100,
+  "protocol": 1,
+  "cache_sha256": "fa69e4afe509c4c3b0841775ec4b54de39f9088721a7bff7b0832a9a7d36b573"
+}

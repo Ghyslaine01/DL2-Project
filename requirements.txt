@@ -1,0 +1,9 @@
+minatar==1.0.15
+optuna
+numpy
+pandas
+matplotlib
+torch
+ipython
+nbformat
+pillow
