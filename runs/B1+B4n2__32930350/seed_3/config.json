@@ -1,0 +1,30 @@
+{
+  "args": {
+    "seed": 3,
+    "total_steps": 300000,
+    "lr": 0.00025,
+    "gamma": 0.99,
+    "batch_size": 32,
+    "buffer_size": 100000,
+    "learning_starts": 5000,
+    "target_update": 1000,
+    "eps_start": 1.0,
+    "eps_end": 0.1,
+    "eps_decay": 100000,
+    "save_path": "/content/drive/MyDrive/dl2_runs_7seeds_v3/B1+B4n2__32930350/seed_3/weights.pt",
+    "double": true,
+    "n_step": 2,
+    "mirror": false,
+    "device": "cuda",
+    "log_dir": "/content/drive/MyDrive/dl2_runs_7seeds_v3/B1+B4n2__32930350/seed_3",
+    "log_every": 1000,
+    "eval_every": 10000,
+    "eval_episodes": 10,
+    "ckpt_steps": "100000,200000",
+    "quiet": true
+  },
+  "torch": "2.14.1+cu130",
+  "cuda": true,
+  "git_commit": "00b495d52110b27b834e3f94441d0be491e33c7b",
+  "started": "2026-12-09 18:44:58"
+}
