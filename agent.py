@@ -16,8 +16,6 @@ class DQNAgent:
         self.target = copy.deepcopy(self.q)
         self.target.requires_grad_(False)
         self.optimizer = torch.optim.Adam(self.q.parameters(), lr=lr)
-        if double:
-            raise ValueError("Double DQN non intégré")
         if n_step != 1:
             raise ValueError("N-step non intégré")
         if mirror:
@@ -39,7 +37,11 @@ class DQNAgent:
     def compute_target(self, r, s_next, done) -> torch.Tensor:
 
         q_next_target = self.target(s_next)
-        next_q = q_next_target.max(dim=1).values
+        if self.double:
+            a_star = self.q(s_next).argmax(dim=1, keepdim=True)
+            next_q = q_next_target.gather(1, a_star).squeeze(1)
+        else:
+            next_q = q_next_target.max(dim=1).values
         return r + self.gamma * next_q * (~done).float()
 
     def update(self, batch, log: bool = False) -> float:
