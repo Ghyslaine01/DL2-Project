@@ -1,6 +1,6 @@
 # Deep Q-Learning sur MinAtar Breakout
 
-Projet final de Deep Learning II, Université Paris-Dauphine PSL.
+Projet final de Deep Learning II
 
 Auteurs : Ghyslaine El Mountasser et Alexandre Kau
 
